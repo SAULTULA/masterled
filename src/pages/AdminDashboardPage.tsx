@@ -17,8 +17,7 @@ const FILTER_TABS: Array<{ key: TicketStatus | 'all'; label: string }> = [
 ];
 
 export function AdminDashboardPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [searchParams] = useSearchParams();
   const [activeTenant, setActiveTenant] = useState<Tenant | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [statusFilter, setStatusFilter] = useState<TicketStatus | 'all'>('pending');
@@ -34,19 +33,13 @@ export function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
-    dataService.listTenants().then((list) => {
-      setTenants(list);
-      const match = list.find((t) => t.slug === requestedSlug) ?? list[0] ?? null;
+    dataService.getTenantBySlug(requestedSlug).then((match) => {
       setActiveTenant(match);
       if (match) {
         loadTickets(match.id);
       }
     });
   }, [requestedSlug, loadTickets]);
-
-  const handleTenantChange = (slug: string) => {
-    setSearchParams({ tenant: slug });
-  };
 
   const handleCopyPublicLink = async () => {
     if (!activeTenant) return;
@@ -105,19 +98,6 @@ export function AdminDashboardPage() {
             </div>
 
             <div className={styles.Admin__headerActions}>
-              <select
-                aria-label="Cambiar negocio"
-                className={styles.Admin__tenantSelect}
-                value={activeTenant.slug}
-                onChange={(e) => handleTenantChange(e.target.value)}
-              >
-                {tenants.map((t) => (
-                  <option key={t.id} value={t.slug}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-
               <button
                 type="button"
                 className={styles.Admin__copyBtn}

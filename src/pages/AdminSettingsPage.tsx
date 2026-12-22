@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Plus, RotateCcw, Save } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Save } from 'lucide-react';
 import { CATEGORY_PRESETS } from '../data/presets';
 import { dataService } from '../services/dataService';
 import { Tenant, TenantCategory } from '../types/domain';
@@ -8,7 +8,6 @@ import styles from './AdminSettingsPage.module.css';
 
 export function AdminSettingsPage() {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const slugParam = searchParams.get('tenant') ?? 'masterled';
 
   const [tenant, setTenant] = useState<Tenant | null>(null);
@@ -20,15 +19,6 @@ export function AdminSettingsPage() {
   const [accentColor, setAccentColor] = useState('#22c55e');
   const [category, setCategory] = useState<TenantCategory>('tv_electronics');
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
-
-  // Nuevo tenant multi-tenant
-  const [newName, setNewName] = useState('');
-  const [newSlug, setNewSlug] = useState('');
-  const [newCategory, setNewCategory] = useState<TenantCategory>('general_service');
-  const [newPhone, setNewPhone] = useState('');
-  const [newAddress, setNewAddress] = useState('');
-  const [newSchedule, setNewSchedule] = useState('Lun a Vie 9:00 a 18:00 hs');
-  const [newError, setNewError] = useState<string | null>(null);
 
   useEffect(() => {
     dataService.getTenantBySlug(slugParam).then((found) => {
@@ -63,28 +53,6 @@ export function AdminSettingsPage() {
     setTimeout(() => setSavedMsg(null), 2500);
   };
 
-  const handleCreateTenant = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setNewError(null);
-    if (!newName.trim() || !newSlug.trim() || !newPhone.trim()) {
-      setNewError('Completá nombre, enlace (slug) y WhatsApp.');
-      return;
-    }
-    try {
-      const created = await dataService.createTenant({
-        name: newName,
-        slug: newSlug,
-        category: newCategory,
-        whatsappPhone: newPhone,
-        address: newAddress || 'A coordinar',
-        scheduleText: newSchedule,
-      });
-      navigate(`/admin?tenant=${created.slug}`);
-    } catch (err) {
-      setNewError(err instanceof Error ? err.message : 'No se pudo crear el negocio.');
-    }
-  };
-
   if (!tenant) {
     return (
       <main className={styles.Settings}>
@@ -104,22 +72,10 @@ export function AdminSettingsPage() {
             <ArrowLeft size={16} />
             Volver al panel de {tenant.name}
           </Link>
-
-          <button
-            type="button"
-            className={styles.Settings__resetBtn}
-            onClick={() => {
-              dataService.resetDemoData();
-              navigate('/admin?tenant=masterled');
-            }}
-          >
-            <RotateCcw size={14} />
-            Restaurar datos demo
-          </button>
         </div>
 
         <section className={styles.Settings__card}>
-          <h1 className={styles.Settings__title}>Configuración del negocio ({tenant.slug})</h1>
+          <h1 className={styles.Settings__title}>Configuración de {tenant.name}</h1>
           <form className={styles.Settings__form} onSubmit={handleSaveTenant}>
             <div className={styles.Settings__grid}>
               <label className={styles.Settings__field}>
@@ -177,89 +133,6 @@ export function AdminSettingsPage() {
             <button type="submit" className={styles.Settings__saveBtn}>
               <Save size={16} />
               Guardar cambios
-            </button>
-          </form>
-        </section>
-
-        <section className={styles.Settings__card}>
-          <h2 className={styles.Settings__subtitle}>Crear nuevo negocio (Multi-Tenant)</h2>
-          <p className={styles.Settings__hint}>
-            Sumá otro técnico o profesional con su propio link público y su propio panel aislado.
-          </p>
-
-          <form className={styles.Settings__form} onSubmit={handleCreateTenant}>
-            <div className={styles.Settings__grid}>
-              <label className={styles.Settings__field}>
-                <span>Nombre del negocio</span>
-                <input
-                  placeholder="Ej: CeluFix Quilmes"
-                  value={newName}
-                  onChange={(e) => {
-                    setNewName(e.target.value);
-                    if (!newSlug) {
-                      setNewSlug(
-                        e.target.value
-                          .toLowerCase()
-                          .replace(/[^a-z0-9]+/g, '-')
-                          .replace(/^-|-$/g, ''),
-                      );
-                    }
-                  }}
-                />
-              </label>
-
-              <label className={styles.Settings__field}>
-                <span>Enlace público (/t/...)</span>
-                <input
-                  placeholder="celufix-quilmes"
-                  value={newSlug}
-                  onChange={(e) => setNewSlug(e.target.value)}
-                />
-              </label>
-
-              <label className={styles.Settings__field}>
-                <span>Rubro (carga preguntas automáticas)</span>
-                <select
-                  value={newCategory}
-                  onChange={(e) => setNewCategory(e.target.value as TenantCategory)}
-                >
-                  {Object.values(CATEGORY_PRESETS).map((preset) => (
-                    <option key={preset.category} value={preset.category}>
-                      {preset.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className={styles.Settings__field}>
-                <span>WhatsApp</span>
-                <input
-                  placeholder="54911..."
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                />
-              </label>
-
-              <label className={styles.Settings__field}>
-                <span>Dirección</span>
-                <input
-                  placeholder="Av. Mitre 1200, Quilmes"
-                  value={newAddress}
-                  onChange={(e) => setNewAddress(e.target.value)}
-                />
-              </label>
-
-              <label className={styles.Settings__field}>
-                <span>Horarios</span>
-                <input value={newSchedule} onChange={(e) => setNewSchedule(e.target.value)} />
-              </label>
-            </div>
-
-            {newError && <p className={styles.Settings__error}>{newError}</p>}
-
-            <button type="submit" className={styles.Settings__saveBtn}>
-              <Plus size={16} />
-              Crear negocio y abrir su panel
             </button>
           </form>
         </section>
