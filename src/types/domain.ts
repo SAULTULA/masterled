@@ -85,3 +85,17 @@ export interface UpdateTicketInput {
   internalNotes?: string;
   lastContactedAt?: string;
 }
+
+export type ProspectStatus = 'new' | 'contacted' | 'converted';
+
+export interface ProspectLead {
+  id: string;
+  name: string;
+  business: string;
+  category: string;
+  phone: string;
+  note: string;
+  status: ProspectStatus;
+  createdAt: string;
+}
+

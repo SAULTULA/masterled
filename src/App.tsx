@@ -3,6 +3,7 @@ import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminSettingsPage } from './pages/AdminSettingsPage';
 import { HomePage } from './pages/HomePage';
 import { PublicTriagePage } from './pages/PublicTriagePage';
+import { SuperAdminPage } from './pages/SuperAdminPage';
 
 export function App() {
   return (
@@ -12,6 +13,7 @@ export function App() {
         <Route path="/t/:slug" element={<PublicTriagePage />} />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="/admin/settings" element={<AdminSettingsPage />} />
+        <Route path="/superadmin" element={<SuperAdminPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

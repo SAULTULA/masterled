@@ -64,4 +64,39 @@ describe('dataService (multi-tenant local mode)', () => {
     const found = await dataService.getTenantBySlug('electro-sur');
     expect(found?.name).toBe('ElectroSoluciones Sur');
   });
+
+  it('suspends, reactivates, and deletes a tenant', async () => {
+    const created = await dataService.createTenant({
+      name: 'Taller Temporal',
+      slug: 'temporal',
+      category: 'general_service',
+      whatsappPhone: '5491100001111',
+      address: 'Avellaneda',
+      scheduleText: '9 a 18',
+    });
+
+    await dataService.toggleTenantActive(created.id, false);
+    expect(await dataService.getTenantBySlug('temporal')).toBeNull();
+    const all = await dataService.listAllTenants();
+    expect(all.some((t) => t.id === created.id && !t.isActive)).toBe(true);
+
+    await dataService.deleteTenant(created.id);
+    const afterDelete = await dataService.listAllTenants();
+    expect(afterDelete.some((t) => t.id === created.id)).toBe(false);
+  });
+
+  it('stores and updates ZeroCaos landing prospects separately', async () => {
+    const lead = await dataService.createProspect({
+      name: 'Carlos Técnico',
+      business: 'ServiTech',
+      category: 'Celulares / PC',
+      phone: '1155443322',
+      note: 'Quiero mi link',
+    });
+
+    expect(lead.status).toBe('new');
+    await dataService.updateProspectStatus(lead.id, 'contacted');
+    const list = await dataService.listProspects();
+    expect(list[0].status).toBe('contacted');
+  });
 });

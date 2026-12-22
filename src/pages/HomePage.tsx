@@ -52,20 +52,15 @@ export function HomePage() {
       note: prospectNote.trim(),
     };
 
-    const tenants = await dataService.listTenants().catch(() => []);
-    if (tenants[0]) {
-      await dataService
-        .createTicket(tenants[0], {
-          customerName: `[PROSPECTO ZEROCAOS] ${payload.name}`,
-          customerPhone: payload.phone,
-          answers: {
-            negocio: payload.business,
-            rubro: payload.category,
-            consulta: payload.note || 'Quiero implementar ZeroCaos para mi negocio.',
-          },
-        })
-        .catch(() => undefined);
-    }
+    await dataService
+      .createProspect({
+        name: payload.name,
+        business: payload.business,
+        category: payload.category,
+        phone: payload.phone,
+        note: payload.note,
+      })
+      .catch(() => undefined);
 
     setSentInquiry(payload);
   };

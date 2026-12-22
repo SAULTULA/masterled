@@ -6,6 +6,8 @@ import {
 import { CATEGORY_PRESETS, DEFAULT_MESSAGE_TEMPLATES } from '../data/presets';
 import {
   CreateTicketInput,
+  ProspectLead,
+  ProspectStatus,
   Tenant,
   TenantCategory,
   Ticket,
@@ -16,6 +18,7 @@ import { isSupabaseConfigured, supabase } from './supabaseClient';
 
 const TENANTS_STORAGE_KEY = 'zerocaos_tenants_v1';
 const TICKETS_STORAGE_KEY = 'zerocaos_tickets_v1';
+const PROSPECTS_STORAGE_KEY = 'zerocaos_prospects_v1';
 
 function readLocalTenants(): Tenant[] {
   const raw = localStorage.getItem(TENANTS_STORAGE_KEY);
@@ -277,12 +280,86 @@ export const dataService = {
     return updated;
   },
 
+  async listAllTenants(): Promise<Tenant[]> {
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('tenants')
+        .select('*')
+        .order('created_at', { ascending: true });
+      if (!error && data && data.length > 0) {
+        return data.map(mapDbTenant);
+      }
+    }
+    return readLocalTenants();
+  },
+
+  async toggleTenantActive(tenantId: string, isActive: boolean): Promise<Tenant> {
+    if (supabase) {
+      await supabase.from('tenants').update({ is_active: isActive }).eq('id', tenantId);
+    }
+    const tenants = readLocalTenants();
+    const index = tenants.findIndex((t) => t.id === tenantId);
+    if (index === -1) throw new Error('Negocio no encontrado.');
+    const updated: Tenant = { ...tenants[index], isActive };
+    tenants[index] = updated;
+    writeLocalTenants(tenants);
+    return updated;
+  },
+
+  async deleteTenant(tenantId: string): Promise<void> {
+    if (supabase) {
+      await supabase.from('tenants').delete().eq('id', tenantId);
+    }
+    const tenants = readLocalTenants().filter((t) => t.id !== tenantId);
+    writeLocalTenants(tenants);
+    const tickets = readLocalTickets().filter((t) => t.tenantId !== tenantId);
+    writeLocalTickets(tickets);
+  },
+
+  async listProspects(): Promise<ProspectLead[]> {
+    const raw = localStorage.getItem(PROSPECTS_STORAGE_KEY);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw) as ProspectLead[];
+      return parsed.sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      );
+    } catch {
+      return [];
+    }
+  },
+
+  async createProspect(
+    input: Omit<ProspectLead, 'id' | 'status' | 'createdAt'>,
+  ): Promise<ProspectLead> {
+    const lead: ProspectLead = {
+      id: `lead-${crypto.randomUUID()}`,
+      ...input,
+      status: 'new',
+      createdAt: new Date().toISOString(),
+    };
+    const existing = await this.listProspects();
+    localStorage.setItem(PROSPECTS_STORAGE_KEY, JSON.stringify([lead, ...existing]));
+    return lead;
+  },
+
+  async updateProspectStatus(leadId: string, status: ProspectStatus): Promise<ProspectLead> {
+    const existing = await this.listProspects();
+    const index = existing.findIndex((p) => p.id === leadId);
+    if (index === -1) throw new Error('Prospecto no encontrado.');
+    const updated = { ...existing[index], status };
+    existing[index] = updated;
+    localStorage.setItem(PROSPECTS_STORAGE_KEY, JSON.stringify(existing));
+    return updated;
+  },
+
   resetDemoData(): void {
     localStorage.setItem(
       TENANTS_STORAGE_KEY,
       JSON.stringify([MASTER_LED_TENANT, DEMO_SECOND_TENANT]),
     );
     localStorage.setItem(TICKETS_STORAGE_KEY, JSON.stringify(MASTER_LED_INITIAL_TICKETS));
+    localStorage.removeItem(PROSPECTS_STORAGE_KEY);
   },
 };
 
