@@ -30,6 +30,13 @@
   color: var(--tenant-accent);
 }
 
+.Home__brandSub {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-left: var(--space-1);
+}
+
 .Home__navLinks {
   display: flex;
   flex-wrap: wrap;

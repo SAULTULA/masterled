@@ -25,7 +25,7 @@ export function AdminDashboardPage() {
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const requestedSlug = searchParams.get('tenant') ?? 'masterled';
+  const requestedSlug = searchParams.get('tenant') ?? '';
 
   const loadTickets = useCallback(async (tenantId: string) => {
     const list = await dataService.listTickets(tenantId, 'all');
@@ -33,6 +33,10 @@ export function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
+    if (!requestedSlug) {
+      setActiveTenant(null);
+      return;
+    }
     dataService.getTenantBySlug(requestedSlug).then((match) => {
       setActiveTenant(match);
       if (match) {
@@ -73,6 +77,18 @@ export function AdminDashboardPage() {
       return blob.includes(q);
     });
   }, [tickets, statusFilter, searchTerm]);
+
+  if (!requestedSlug) {
+    return (
+      <main className={styles.Admin}>
+        <div className={styles.Admin__container}>
+          <div className={styles.Admin__empty}>
+            Ingresá con el enlace de tu negocio (ej. <code>/admin?tenant=tu-negocio</code>).
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (!activeTenant) {
     return (

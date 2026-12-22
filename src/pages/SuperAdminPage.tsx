@@ -140,8 +140,8 @@ export function SuperAdminPage() {
           <div className={styles.Super__lockIcon}>
             <Lock size={28} />
           </div>
-          <h1>Panel Dueño · ZeroCaos</h1>
-          <p>Ingresá tu PIN de administrador para gestionar clientes y prospectos.</p>
+          <h1>Panel Dueño · KSM Servicios</h1>
+          <p>Ingresá tu PIN de administrador de ZeroCaos para gestionar clientes y prospectos.</p>
           <input
             type="password"
             placeholder="PIN de acceso"
@@ -168,7 +168,7 @@ export function SuperAdminPage() {
         <header className={styles.Super__header}>
           <div>
             <Link to="/" className={styles.Super__brand}>
-              ZeroCaos · SuperAdmin
+              ZeroCaos · KSM Servicios
             </Link>
             <h1 className={styles.Super__title}>Control Central de Clientes y Prospectos</h1>
           </div>

@@ -82,7 +82,9 @@ export function HomePage() {
     <main className={styles.Home}>
       <div className={styles.Home__container}>
         <nav className={styles.Home__nav}>
-          <span className={styles.Home__brand}>ZeroCaos</span>
+          <span className={styles.Home__brand}>
+            ZeroCaos <small className={styles.Home__brandSub}>by KSM Servicios</small>
+          </span>
           <div className={styles.Home__navLinks}>
             <a href="#como-funciona" className={styles.Home__navLink}>
               Cómo funciona

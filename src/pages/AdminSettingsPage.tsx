@@ -8,7 +8,7 @@ import styles from './AdminSettingsPage.module.css';
 
 export function AdminSettingsPage() {
   const [searchParams] = useSearchParams();
-  const slugParam = searchParams.get('tenant') ?? 'masterled';
+  const slugParam = searchParams.get('tenant') ?? '';
 
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [name, setName] = useState('');
@@ -21,6 +21,7 @@ export function AdminSettingsPage() {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!slugParam) return;
     dataService.getTenantBySlug(slugParam).then((found) => {
       if (!found) return;
       setTenant(found);
