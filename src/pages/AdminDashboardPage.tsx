@@ -17,7 +17,7 @@ const FILTER_TABS: Array<{ key: TicketStatus | 'all'; label: string }> = [
 ];
 
 export function AdminDashboardPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [activeTenant, setActiveTenant] = useState<Tenant | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [statusFilter, setStatusFilter] = useState<TicketStatus | 'all'>('pending');
@@ -27,11 +27,13 @@ export function AdminDashboardPage() {
   const [clientPassInput, setClientPassInput] = useState('');
   const [clientPassError, setClientPassError] = useState(false);
   const [clientUnlocked, setClientUnlocked] = useState(false);
+  const [slugInput, setSlugInput] = useState('');
   const [installPrompt, setInstallPrompt] = useState<Event & { prompt: () => Promise<void> } | null>(
     null,
   );
 
-  const requestedSlug = searchParams.get('tenant') ?? '';
+  const requestedSlug =
+    searchParams.get('tenant') ?? localStorage.getItem('zerocaos_last_tenant_slug') ?? '';
 
   const loadTickets = useCallback(async (tenantId: string) => {
     const list = await dataService.listTickets(tenantId, 'all');
@@ -46,6 +48,7 @@ export function AdminDashboardPage() {
     dataService.getTenantBySlug(requestedSlug).then((match) => {
       setActiveTenant(match);
       if (match) {
+        localStorage.setItem('zerocaos_last_tenant_slug', match.slug);
         const needsPass = Boolean(match.adminPassword?.trim());
         const alreadyOk =
           sessionStorage.getItem(`zerocaos_tenant_auth_${match.slug}`) === '1';
@@ -137,9 +140,52 @@ export function AdminDashboardPage() {
     return (
       <main className={styles.Admin}>
         <div className={styles.Admin__container}>
-          <div className={styles.Admin__empty}>
-            Ingresá con el enlace de tu negocio (ej. <code>/admin?tenant=tu-negocio</code>).
-          </div>
+          <form
+            className={styles.Admin__empty}
+            style={{ maxWidth: '400px', margin: '3rem auto', textAlign: 'center' }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const clean = slugInput.trim().toLowerCase();
+              if (clean) {
+                setSearchParams({ tenant: clean });
+              }
+            }}
+          >
+            <h1 style={{ margin: '0 0 0.5rem', fontSize: '1.35rem' }}>ZeroCaos Panel</h1>
+            <p style={{ margin: '0 0 1rem', fontSize: '0.9rem' }}>
+              Ingresá el código de tu negocio para abrir tu bandeja de consultas.
+            </p>
+            <input
+              type="text"
+              placeholder="Ej: masterled"
+              value={slugInput}
+              onChange={(e) => setSlugInput(e.target.value)}
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                borderRadius: '0.5rem',
+                border: '1px solid var(--color-border-strong)',
+                background: 'var(--color-bg)',
+                marginBottom: '0.75rem',
+                textAlign: 'center',
+              }}
+              autoFocus
+            />
+            <button
+              type="submit"
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                borderRadius: '0.5rem',
+                border: 'none',
+                background: 'var(--tenant-accent)',
+                color: 'var(--tenant-accent-contrast)',
+                fontWeight: 700,
+              }}
+            >
+              Continuar
+            </button>
+          </form>
         </div>
       </main>
     );

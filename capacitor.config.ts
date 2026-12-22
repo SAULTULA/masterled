@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: 'ZeroCaos Panel',
   webDir: 'dist',
   server: {
+    url: 'https://zerocaos.ksmservicios.com.ar/admin',
     androidScheme: 'https',
   },
 };
