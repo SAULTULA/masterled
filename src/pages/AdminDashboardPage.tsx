@@ -8,19 +8,20 @@ import { Tenant, Ticket, TicketStatus, UpdateTicketInput } from '../types/domain
 import { STATUS_LABELS } from '../utils/time';
 import styles from './AdminDashboardPage.module.css';
 
-const FILTER_TABS: Array<{ key: TicketStatus | 'all'; label: string }> = [
+const FILTER_TABS: Array<{ key: TicketStatus | 'active'; label: string }> = [
   { key: 'pending', label: 'Sin responder' },
   { key: 'quoted', label: 'Presupuestados' },
   { key: 'in_progress', label: 'En taller' },
   { key: 'ready', label: 'Listos' },
-  { key: 'all', label: 'Todos' },
+  { key: 'active', label: 'Activos' },
+  { key: 'closed', label: 'Entregados' },
 ];
 
 export function AdminDashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTenant, setActiveTenant] = useState<Tenant | null>(null);
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [statusFilter, setStatusFilter] = useState<TicketStatus | 'all'>('pending');
+  const [statusFilter, setStatusFilter] = useState<TicketStatus | 'active'>('pending');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [copied, setCopied] = useState(false);
@@ -129,7 +130,11 @@ export function AdminDashboardPage() {
   const filteredTickets = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     return tickets.filter((t) => {
-      if (statusFilter !== 'all' && t.status !== statusFilter) return false;
+      if (statusFilter === 'active') {
+        if (t.status === 'closed') return false;
+      } else if (t.status !== statusFilter) {
+        return false;
+      }
       if (!q) return true;
       const blob = `${t.code} ${t.customerName} ${t.customerPhone} ${Object.values(t.answers).join(' ')}`.toLowerCase();
       return blob.includes(q);
@@ -363,7 +368,8 @@ export function AdminDashboardPage() {
         <section className={styles.Admin__grid}>
           {filteredTickets.length === 0 ? (
             <div className={styles.Admin__empty}>
-              No hay consultas en "{STATUS_LABELS[statusFilter] ?? 'Todos'}".
+              No hay consultas en "
+              {statusFilter === 'active' ? 'Activos' : STATUS_LABELS[statusFilter] ?? 'Esta vista'}".
             </div>
           ) : (
             filteredTickets.map((ticket) => (
@@ -375,6 +381,7 @@ export function AdminDashboardPage() {
                 onMarkContacted={(t) =>
                   handleUpdateTicket(t.id, { lastContactedAt: new Date().toISOString() })
                 }
+                onMarkDelivered={(t) => handleUpdateTicket(t.id, { status: 'closed' })}
               />
             ))
           )}

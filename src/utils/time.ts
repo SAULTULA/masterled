@@ -13,5 +13,5 @@ export const STATUS_LABELS: Record<string, string> = {
   quoted: 'Presupuestado',
   in_progress: 'En taller',
   ready: 'Listo para retirar',
-  closed: 'Cerrado',
+  closed: 'Entregado',
 };

@@ -1,4 +1,4 @@
-import { Clock, MessageCircle, Phone } from 'lucide-react';
+import { CheckCheck, Clock, MessageCircle, Phone } from 'lucide-react';
 import { Tenant, Ticket } from '../types/domain';
 import { formatTimeAgo, STATUS_LABELS } from '../utils/time';
 import {
@@ -13,9 +13,16 @@ interface TicketCardProps {
   ticket: Ticket;
   onSelect: (ticket: Ticket) => void;
   onMarkContacted: (ticket: Ticket) => void;
+  onMarkDelivered: (ticket: Ticket) => void;
 }
 
-export function TicketCard({ tenant, ticket, onSelect, onMarkContacted }: TicketCardProps) {
+export function TicketCard({
+  tenant,
+  ticket,
+  onSelect,
+  onMarkContacted,
+  onMarkDelivered,
+}: TicketCardProps) {
   const summary = buildTicketSummary(ticket.answers);
   const waMessage = buildStatusReplyWhatsAppMessage(tenant, ticket);
   const waUrl = buildWhatsAppUrl(ticket.customerPhone, waMessage);
@@ -65,6 +72,17 @@ export function TicketCard({ tenant, ticket, onSelect, onMarkContacted }: Ticket
           >
             Ver ficha
           </button>
+          {ticket.status !== 'closed' && (
+            <button
+              type="button"
+              className={styles.TicketCard__deliverBtn}
+              onClick={() => onMarkDelivered(ticket)}
+              title="Marcar como entregado y ocultar de la vista activa"
+            >
+              <CheckCheck size={14} />
+              Entregado
+            </button>
+          )}
           <a
             href={waUrl}
             target="_blank"
