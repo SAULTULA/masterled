@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ArrowDown,
   CheckCircle2,
+  KeyRound,
   Layers,
   MessageCircle,
   MessageSquareOff,
@@ -10,6 +11,7 @@ import {
   Sparkles,
   Wrench,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { dataService } from '../services/dataService';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './HomePage.module.css';
@@ -95,6 +97,14 @@ export function HomePage() {
             <a href="#solicitar" className={styles.Home__navCta}>
               Solicitar ZeroCaos
             </a>
+            <Link
+              to="/superadmin"
+              className={styles.Home__ownerDoor}
+              title="Acceso KSM Servicios"
+              aria-label="Acceso administrador KSM Servicios"
+            >
+              <KeyRound size={14} />
+            </Link>
           </div>
         </nav>
 

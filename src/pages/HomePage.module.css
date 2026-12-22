@@ -63,6 +63,23 @@
   font-weight: 700;
 }
 
+.Home__ownerDoor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  color: var(--color-text-subtle);
+  opacity: 0.28;
+  transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.Home__ownerDoor:hover {
+  opacity: 0.9;
+  color: var(--tenant-accent);
+}
+
 .Home__hero {
   display: flex;
   flex-direction: column;

@@ -277,3 +277,104 @@
   border: 1px dashed var(--color-border);
   color: var(--color-text-muted);
 }
+
+.Super__passWrap {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.Super__passWrap input {
+  flex: 1;
+}
+
+.Super__genBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface-elevated);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.Super__passBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  background-color: var(--color-surface-elevated);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.Super__linksMeta {
+  margin: var(--space-1) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-subtle);
+}
+
+.Super__modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background-color: rgba(5, 8, 14, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.Super__modal {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+}
+
+.Super__modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.Super__modalHeader h2 {
+  margin: 0;
+  font-size: var(--font-size-lg);
+}
+
+.Super__modalField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.Super__modalField input,
+.Super__modalField select {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.Super__modalFooter {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, Copy, ExternalLink, Search, Settings } from 'lucide-react';
+import { Check, Copy, ExternalLink, Lock, Search, Settings } from 'lucide-react';
 import { TicketCard } from '../components/TicketCard';
 import { TicketDetailModal } from '../components/TicketDetailModal';
 import { dataService } from '../services/dataService';
@@ -24,6 +24,9 @@ export function AdminDashboardPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [copied, setCopied] = useState(false);
+  const [clientPassInput, setClientPassInput] = useState('');
+  const [clientPassError, setClientPassError] = useState(false);
+  const [clientUnlocked, setClientUnlocked] = useState(false);
 
   const requestedSlug = searchParams.get('tenant') ?? '';
 
@@ -40,6 +43,10 @@ export function AdminDashboardPage() {
     dataService.getTenantBySlug(requestedSlug).then((match) => {
       setActiveTenant(match);
       if (match) {
+        const needsPass = Boolean(match.adminPassword?.trim());
+        const alreadyOk =
+          sessionStorage.getItem(`zerocaos_tenant_auth_${match.slug}`) === '1';
+        setClientUnlocked(!needsPass || alreadyOk);
         loadTickets(match.id);
       }
     });
@@ -94,6 +101,76 @@ export function AdminDashboardPage() {
     return (
       <main className={styles.Admin}>
         <div className={styles.Admin__container}>Cargando panel...</div>
+      </main>
+    );
+  }
+
+  if (!clientUnlocked && activeTenant.adminPassword) {
+    return (
+      <main
+        className={styles.Admin}
+        style={{ '--tenant-accent': activeTenant.accentColor } as React.CSSProperties}
+      >
+        <div className={styles.Admin__container}>
+          <form
+            className={styles.Admin__empty}
+            style={{ maxWidth: '400px', margin: '3rem auto', textAlign: 'center' }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (clientPassInput.trim() === activeTenant.adminPassword) {
+                sessionStorage.setItem(`zerocaos_tenant_auth_${activeTenant.slug}`, '1');
+                setClientUnlocked(true);
+                setClientPassError(false);
+              } else {
+                setClientPassError(true);
+              }
+            }}
+          >
+            <Lock size={28} style={{ margin: '0 auto 0.75rem', color: 'var(--tenant-accent)' }} />
+            <h1 style={{ margin: '0 0 0.5rem', fontSize: '1.25rem' }}>{activeTenant.name}</h1>
+            <p style={{ margin: '0 0 1rem', fontSize: '0.9rem' }}>
+              Ingresá tu contraseña para ver tus consultas.
+            </p>
+            <input
+              type="password"
+              placeholder="Contraseña"
+              value={clientPassInput}
+              onChange={(e) => {
+                setClientPassInput(e.target.value);
+                setClientPassError(false);
+              }}
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                borderRadius: '0.5rem',
+                border: '1px solid var(--color-border-strong)',
+                background: 'var(--color-bg)',
+                marginBottom: '0.75rem',
+                textAlign: 'center',
+              }}
+              autoFocus
+            />
+            {clientPassError && (
+              <p style={{ color: 'var(--color-danger)', fontSize: '0.85rem', margin: '0 0 0.75rem' }}>
+                Contraseña incorrecta
+              </p>
+            )}
+            <button
+              type="submit"
+              style={{
+                width: '100%',
+                padding: '0.75rem',
+                borderRadius: '0.5rem',
+                border: 'none',
+                background: 'var(--tenant-accent)',
+                color: 'var(--tenant-accent-contrast)',
+                fontWeight: 700,
+              }}
+            >
+              Ingresar al panel
+            </button>
+          </form>
+        </div>
       </main>
     );
   }

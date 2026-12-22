@@ -15,6 +15,7 @@ create table if not exists public.tenants (
   maps_url text not null default '',
   schedule_text text not null default '',
   accent_color text not null default '#22c55e',
+  admin_password text not null default '',
   form_schema jsonb not null default '[]'::jsonb,
   message_templates jsonb not null default '{}'::jsonb,
   is_active boolean not null default true,

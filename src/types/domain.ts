@@ -49,6 +49,7 @@ export interface Tenant {
   mapsUrl: string;
   scheduleText: string;
   accentColor: string;
+  adminPassword?: string;
   formSchema: FormStep[];
   messageTemplates: MessageTemplates;
   isActive: boolean;

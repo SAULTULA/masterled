@@ -73,6 +73,7 @@ export interface CreateTenantInput {
   mapsUrl?: string;
   scheduleText: string;
   accentColor?: string;
+  adminPassword?: string;
   tagline?: string;
 }
 
@@ -135,6 +136,7 @@ export const dataService = {
         `https://maps.google.com/?q=${encodeURIComponent(input.address.trim())}`,
       scheduleText: input.scheduleText.trim(),
       accentColor: input.accentColor || '#22c55e',
+      adminPassword: input.adminPassword?.trim() || '',
       formSchema: preset.formSchema,
       messageTemplates: DEFAULT_MESSAGE_TEMPLATES,
       isActive: true,
@@ -162,6 +164,7 @@ export const dataService = {
           maps_url: patch.mapsUrl,
           schedule_text: patch.scheduleText,
           accent_color: patch.accentColor,
+          admin_password: patch.adminPassword,
           form_schema: patch.formSchema,
           message_templates: patch.messageTemplates,
         })
@@ -377,6 +380,7 @@ function mapDbTenant(row: Record<string, unknown>): Tenant {
     mapsUrl: String(row.maps_url ?? ''),
     scheduleText: String(row.schedule_text ?? ''),
     accentColor: String(row.accent_color ?? '#22c55e'),
+    adminPassword: row.admin_password ? String(row.admin_password) : '',
     formSchema: (row.form_schema as Tenant['formSchema']) ?? [],
     messageTemplates:
       (row.message_templates as Tenant['messageTemplates']) ?? DEFAULT_MESSAGE_TEMPLATES,

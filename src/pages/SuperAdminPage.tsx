@@ -3,14 +3,18 @@ import { Link } from 'react-router-dom';
 import {
   Check,
   Copy,
+  Edit3,
   ExternalLink,
+  KeyRound,
   Lock,
   MessageCircle,
   PauseCircle,
   PlayCircle,
   Plus,
+  Save,
   Trash2,
   Users,
+  X,
 } from 'lucide-react';
 import { CATEGORY_PRESETS } from '../data/presets';
 import { dataService } from '../services/dataService';
@@ -21,6 +25,12 @@ import styles from './SuperAdminPage.module.css';
 
 const SUPERADMIN_PIN =
   (import.meta.env.VITE_SUPERADMIN_PIN as string | undefined)?.trim() || '2026';
+
+function generatePassword(slug: string): string {
+  const prefix = slug.replace(/[^a-z0-9]/gi, '').slice(0, 4).toLowerCase() || 'zc';
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `${prefix}${num}`;
+}
 
 export function SuperAdminPage() {
   const [unlocked, setUnlocked] = useState(
@@ -41,7 +51,17 @@ export function SuperAdminPage() {
   const [newPhone, setNewPhone] = useState('');
   const [newAddress, setNewAddress] = useState('');
   const [newSchedule, setNewSchedule] = useState('Lun a Vie 9:00 a 18:00 hs');
+  const [newPassword, setNewPassword] = useState('');
   const [createError, setCreateError] = useState<string | null>(null);
+
+  // Modal editar cliente
+  const [editingTenant, setEditingTenant] = useState<Tenant | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editAddress, setEditAddress] = useState('');
+  const [editSchedule, setEditSchedule] = useState('');
+  const [editCategory, setEditCategory] = useState<TenantCategory>('tv_electronics');
+  const [editPassword, setEditPassword] = useState('');
 
   const loadAll = useCallback(async () => {
     const [tList, pList] = await Promise.all([
@@ -84,15 +104,44 @@ export function SuperAdminPage() {
         whatsappPhone: newPhone,
         address: newAddress || 'A coordinar',
         scheduleText: newSchedule,
+        adminPassword: newPassword.trim() || generatePassword(newSlug),
       });
       setNewName('');
       setNewSlug('');
       setNewPhone('');
       setNewAddress('');
+      setNewPassword('');
       await loadAll();
     } catch (err) {
       setCreateError(err instanceof Error ? err.message : 'No se pudo crear el cliente.');
     }
+  };
+
+  const openEditModal = (t: Tenant) => {
+    setEditingTenant(t);
+    setEditName(t.name);
+    setEditPhone(t.whatsappPhone);
+    setEditAddress(t.address);
+    setEditSchedule(t.scheduleText);
+    setEditCategory(t.category);
+    setEditPassword(t.adminPassword ?? '');
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingTenant) return;
+    const preset = CATEGORY_PRESETS[editCategory];
+    await dataService.updateTenant(editingTenant.id, {
+      name: editName.trim(),
+      whatsappPhone: editPhone.trim(),
+      address: editAddress.trim(),
+      scheduleText: editSchedule.trim(),
+      category: editCategory,
+      adminPassword: editPassword.trim(),
+      formSchema: editCategory !== editingTenant.category ? preset.formSchema : editingTenant.formSchema,
+    });
+    setEditingTenant(null);
+    await loadAll();
   };
 
   const handleToggleActive = async (tenant: Tenant) => {
@@ -108,18 +157,19 @@ export function SuperAdminPage() {
 
   const buildClientOnboardingMessage = (tenant: Tenant) => {
     const origin = window.location.origin;
-    return [
+    const lines = [
       `¡Hola *${tenant.name}*! Ya tenés activo tu sistema *ZeroCaos* para no perder más mensajes.`,
       '',
-      `🔗 *Link para tus clientes* (ponelo en Instagram, Facebook, TikTok y en tu mensaje automático de WhatsApp):`,
+      `🔗 *Link para pegar en tus redes y WhatsApp:*`,
       `${origin}/t/${tenant.slug}`,
       '',
-      `📋 *Tu panel para ver consultas y avisar por WhatsApp en 1 clic:*`,
+      `📋 *Tu panel para ver consultas y avisar en 1 clic:*`,
       `${origin}/admin?tenant=${tenant.slug}`,
-      '',
-      `⚙️ *Editar tus datos/horarios:*`,
-      `${origin}/admin/settings?tenant=${tenant.slug}`,
-    ].join('\n');
+    ];
+    if (tenant.adminPassword) {
+      lines.push(`🔑 *Tu contraseña del panel:* ${tenant.adminPassword}`);
+    }
+    return lines.join('\n');
   };
 
   const handleCopyOnboarding = async (tenant: Tenant) => {
@@ -248,6 +298,22 @@ export function SuperAdminPage() {
                     value={newSchedule}
                     onChange={(e) => setNewSchedule(e.target.value)}
                   />
+                  <div className={styles.Super__passWrap}>
+                    <input
+                      placeholder="Contraseña del panel (opcional)"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className={styles.Super__genBtn}
+                      onClick={() => setNewPassword(generatePassword(newSlug || newName))}
+                      title="Generar contraseña"
+                    >
+                      <KeyRound size={14} />
+                      Generar
+                    </button>
+                  </div>
                 </div>
                 {createError && <p className={styles.Super__error}>{createError}</p>}
                 <button type="submit" className={styles.Super__primaryBtn}>
@@ -259,6 +325,9 @@ export function SuperAdminPage() {
 
             <section className={styles.Super__list}>
               {tenants.map((t) => {
+                const origin = window.location.origin;
+                const publicUrl = `${origin}/t/${t.slug}`;
+                const adminUrl = `${origin}/admin?tenant=${t.slug}`;
                 const waOnboardingUrl = buildWhatsAppUrl(
                   t.whatsappPhone,
                   buildClientOnboardingMessage(t),
@@ -278,10 +347,20 @@ export function SuperAdminPage() {
                           >
                             {t.isActive ? 'Activo' : 'Suspendido'}
                           </span>
+                          {t.adminPassword && (
+                            <span className={styles.Super__passBadge}>
+                              <KeyRound size={11} />
+                              Clave: {t.adminPassword}
+                            </span>
+                          )}
                         </div>
                         <h3 className={styles.Super__itemName}>{t.name}</h3>
                         <p className={styles.Super__itemMeta}>
                           {t.address} · WhatsApp: {t.whatsappPhone}
+                        </p>
+                        <p className={styles.Super__linksMeta}>
+                          <span>Redes: {publicUrl}</span>
+                          <span>Panel: {adminUrl}</span>
                         </p>
                       </div>
 
@@ -289,10 +368,19 @@ export function SuperAdminPage() {
                         <button
                           type="button"
                           className={styles.Super__actionBtn}
+                          onClick={() => openEditModal(t)}
+                        >
+                          <Edit3 size={14} />
+                          Editar
+                        </button>
+
+                        <button
+                          type="button"
+                          className={styles.Super__actionBtn}
                           onClick={() => handleCopyOnboarding(t)}
                         >
                           {copiedId === t.id ? <Check size={14} /> : <Copy size={14} />}
-                          {copiedId === t.id ? 'Info copiada' : 'Copiar accesos'}
+                          {copiedId === t.id ? 'Copiado' : 'Copiar accesos'}
                         </button>
 
                         <a
@@ -302,12 +390,12 @@ export function SuperAdminPage() {
                           className={styles.Super__waBtn}
                         >
                           <MessageCircle size={14} />
-                          Enviar info por WhatsApp
+                          Enviar por WhatsApp
                         </a>
 
                         <Link to={`/t/${t.slug}`} className={styles.Super__actionBtn}>
                           <ExternalLink size={14} />
-                          Formulario
+                          Redes
                         </Link>
 
                         <Link to={`/admin?tenant=${t.slug}`} className={styles.Super__actionBtn}>
@@ -401,6 +489,85 @@ export function SuperAdminPage() {
           </section>
         )}
       </div>
+
+      {editingTenant && (
+        <div className={styles.Super__modalBackdrop} role="dialog" aria-modal="true">
+          <form className={styles.Super__modal} onSubmit={handleSaveEdit}>
+            <div className={styles.Super__modalHeader}>
+              <h2>Editar: {editingTenant.name}</h2>
+              <button
+                type="button"
+                className={styles.Super__actionBtn}
+                onClick={() => setEditingTenant(null)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className={styles.Super__formGrid}>
+              <label className={styles.Super__modalField}>
+                <span>Nombre</span>
+                <input value={editName} onChange={(e) => setEditName(e.target.value)} required />
+              </label>
+
+              <label className={styles.Super__modalField}>
+                <span>WhatsApp</span>
+                <input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} required />
+              </label>
+
+              <label className={styles.Super__modalField}>
+                <span>Dirección</span>
+                <input value={editAddress} onChange={(e) => setEditAddress(e.target.value)} />
+              </label>
+
+              <label className={styles.Super__modalField}>
+                <span>Horarios</span>
+                <input value={editSchedule} onChange={(e) => setEditSchedule(e.target.value)} />
+              </label>
+
+              <label className={styles.Super__modalField}>
+                <span>Rubro</span>
+                <select
+                  value={editCategory}
+                  onChange={(e) => setEditCategory(e.target.value as TenantCategory)}
+                >
+                  {Object.values(CATEGORY_PRESETS).map((p) => (
+                    <option key={p.category} value={p.category}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className={styles.Super__modalField}>
+                <span>Contraseña del panel (dejar vacío para sin clave)</span>
+                <div className={styles.Super__passWrap}>
+                  <input
+                    value={editPassword}
+                    onChange={(e) => setEditPassword(e.target.value)}
+                    placeholder="Ej: ml2026"
+                  />
+                  <button
+                    type="button"
+                    className={styles.Super__genBtn}
+                    onClick={() => setEditPassword(generatePassword(editingTenant.slug))}
+                  >
+                    <KeyRound size={14} />
+                    Generar
+                  </button>
+                </div>
+              </label>
+            </div>
+
+            <div className={styles.Super__modalFooter}>
+              <button type="submit" className={styles.Super__primaryBtn}>
+                <Save size={16} />
+                Guardar cambios
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </main>
   );
 }
