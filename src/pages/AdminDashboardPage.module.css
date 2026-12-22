@@ -1,0 +1,168 @@
+.Admin {
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+.Admin__container {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.Admin__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.Admin__brandRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.Admin__brand {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tenant-accent);
+}
+
+.Admin__title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-2xl);
+  line-height: 1.15;
+}
+
+.Admin__headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.Admin__tenantSelect {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.Admin__copyBtn,
+.Admin__linkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.Admin__copyBtn:hover,
+.Admin__linkBtn:hover {
+  border-color: var(--tenant-accent);
+}
+
+.Admin__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-3);
+}
+
+.Admin__kpiCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.Admin__kpiLabel {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.Admin__kpiValue {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+}
+
+.Admin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.Admin__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.Admin__tab {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border);
+  background-color: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.Admin__tab--active {
+  border-color: var(--tenant-accent);
+  background-color: var(--tenant-accent-soft);
+  color: var(--tenant-accent);
+}
+
+.Admin__searchBox {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 340px;
+}
+
+.Admin__searchIcon {
+  position: absolute;
+  left: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+}
+
+.Admin__searchInput {
+  width: 100%;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-8);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-surface);
+  font-size: var(--font-size-sm);
+}
+
+.Admin__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: var(--space-4);
+}
+
+.Admin__empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: var(--space-10);
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--color-border);
+  color: var(--color-text-muted);
+}

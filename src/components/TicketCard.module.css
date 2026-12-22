@@ -1,0 +1,149 @@
+.TicketCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  transition: border-color var(--transition-fast);
+}
+
+.TicketCard:hover {
+  border-color: var(--color-border-strong);
+}
+
+.TicketCard__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.TicketCard__codeGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.TicketCard__code {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.TicketCard__status {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.TicketCard__status--pending {
+  background-color: var(--status-pending-bg);
+  color: var(--status-pending-text);
+}
+
+.TicketCard__status--quoted {
+  background-color: var(--status-quoted-bg);
+  color: var(--status-quoted-text);
+}
+
+.TicketCard__status--in_progress {
+  background-color: var(--status-progress-bg);
+  color: var(--status-progress-text);
+}
+
+.TicketCard__status--ready {
+  background-color: var(--status-ready-bg);
+  color: var(--status-ready-text);
+}
+
+.TicketCard__status--closed {
+  background-color: var(--status-closed-bg);
+  color: var(--status-closed-text);
+}
+
+.TicketCard__time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.TicketCard__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+}
+
+.TicketCard__customer {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+}
+
+.TicketCard__summary {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--tenant-accent);
+  font-weight: 500;
+}
+
+.TicketCard__details {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.TicketCard__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.TicketCard__phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.TicketCard__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.TicketCard__detailBtn {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.TicketCard__waBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--tenant-accent);
+  color: var(--tenant-accent-contrast);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+}
