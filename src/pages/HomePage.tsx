@@ -296,6 +296,27 @@ export function HomePage() {
             )}
           </div>
         </section>
+
+        <footer className={styles.Home__footer}>
+          <div className={styles.Home__footerBrand}>
+            <img
+              src="/ksm.png"
+              alt="KSM Servicios"
+              className={styles.Home__footerLogo}
+            />
+            <a
+              href="https://ksmservicios.com.ar"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.Home__footerLink}
+            >
+              ksmservicios.com.ar
+            </a>
+          </div>
+          <p className={styles.Home__footerCopy}>
+            © {new Date().getFullYear()} KSM Servicios · Todos los derechos reservados.
+          </p>
+        </footer>
       </div>
     </main>
   );
