@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
 import {
-  ArrowRight,
+  ArrowDown,
   CheckCircle2,
   Layers,
   MessageCircle,
@@ -9,17 +8,25 @@ import {
   Send,
   Smartphone,
   Sparkles,
+  Wrench,
 } from 'lucide-react';
 import { dataService } from '../services/dataService';
-import { Tenant } from '../types/domain';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './HomePage.module.css';
 
 const OWNER_WHATSAPP =
   (import.meta.env.VITE_OWNER_WHATSAPP as string | undefined)?.trim() || '5491100000000';
 
+const RUBROS = [
+  'Talleres de TV y Electrónica',
+  'Aires Acondicionados y Refrigeración',
+  'Celulares, Tablets y Notebooks',
+  'Mecánica y Talleres Automotores',
+  'Plomería, Gas y Electricidad',
+  'Turnos y Servicios Profesionales',
+];
+
 export function HomePage() {
-  const [tenants, setTenants] = useState<Tenant[]>([]);
   const [prospectName, setProspectName] = useState('');
   const [prospectBusiness, setProspectBusiness] = useState('');
   const [prospectCategory, setProspectCategory] = useState('Reparación TV / Electrónica');
@@ -33,10 +40,6 @@ export function HomePage() {
     note: string;
   } | null>(null);
 
-  useEffect(() => {
-    dataService.listTenants().then(setTenants);
-  }, []);
-
   const handleProspectSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!prospectName.trim() || !prospectPhone.trim()) return;
@@ -49,10 +52,10 @@ export function HomePage() {
       note: prospectNote.trim(),
     };
 
-    const masterTenant = tenants[0];
-    if (masterTenant) {
+    const tenants = await dataService.listTenants().catch(() => []);
+    if (tenants[0]) {
       await dataService
-        .createTicket(masterTenant, {
+        .createTicket(tenants[0], {
           customerName: `[PROSPECTO ZEROCAOS] ${payload.name}`,
           customerPhone: payload.phone,
           answers: {
@@ -72,7 +75,7 @@ export function HomePage() {
         OWNER_WHATSAPP,
         [
           `Hola! Soy *${sentInquiry.name}* (${sentInquiry.business} - ${sentInquiry.category}).`,
-          `Quiero consultar para implementar *ZeroCaos* y dejar de perder mensajes en WhatsApp.`,
+          `Quiero consultar para contratar *ZeroCaos* y dejar de perder mensajes en WhatsApp.`,
           sentInquiry.note ? `Detalle: ${sentInquiry.note}` : '',
         ]
           .filter(Boolean)
@@ -89,19 +92,19 @@ export function HomePage() {
             <a href="#como-funciona" className={styles.Home__navLink}>
               Cómo funciona
             </a>
-            <a href="#solicitar" className={styles.Home__navLink}>
-              Quiero ZeroCaos
+            <a href="#rubros" className={styles.Home__navLink}>
+              Rubros
             </a>
-            <Link to="/t/masterled" className={styles.Home__navCta}>
-              Ver Demo en vivo
-            </Link>
+            <a href="#solicitar" className={styles.Home__navCta}>
+              Solicitar ZeroCaos
+            </a>
           </div>
         </nav>
 
         <header className={styles.Home__hero}>
           <span className={styles.Home__pill}>
             <Sparkles size={14} />
-            ZeroCaos · Plataforma Multi-Tenant para Técnicos y Profesionales
+            ZeroCaos · Gestión inteligente de consultas para WhatsApp
           </span>
           <h1 className={styles.Home__title}>
             Cero mensajes colgados en WhatsApp.
@@ -114,13 +117,13 @@ export function HomePage() {
           </p>
 
           <div className={styles.Home__ctaGroup}>
-            <Link to="/t/masterled" className={styles.Home__primaryCta}>
-              Probar Demo Master Led Service TV
-              <ArrowRight size={18} />
-            </Link>
-            <Link to="/admin?tenant=masterled" className={styles.Home__secondaryCta}>
-              Abrir Panel del Técnico
-            </Link>
+            <a href="#solicitar" className={styles.Home__primaryCta}>
+              Quiero ZeroCaos para mi negocio
+              <ArrowDown size={18} />
+            </a>
+            <a href="#como-funciona" className={styles.Home__secondaryCta}>
+              Cómo funciona
+            </a>
           </div>
         </header>
 
@@ -145,29 +148,42 @@ export function HomePage() {
 
           <article className={styles.Home__featureCard}>
             <Layers size={22} className={styles.Home__featureIcon} />
-            <h2>3. Multi-Tenant para cualquier rubro</h2>
+            <h2>3. Respuestas y avisos en 1 clic</h2>
             <p>
-              Adaptable a talleres de TV, refrigeración, celulares, mecánica, estética o turnos
-              profesionales.
+              Pasá una orden a Presupuestado, En taller o Listo para retirar y avisá por WhatsApp
+              sin redactar desde cero.
             </p>
           </article>
         </section>
 
+        <section id="rubros" className={styles.Home__rubros}>
+          <div className={styles.Home__rubrosHeader}>
+            <Wrench size={18} className={styles.Home__featureIcon} />
+            <h2>Adaptado a tu rubro desde el primer día</h2>
+          </div>
+          <div className={styles.Home__rubrosGrid}>
+            {RUBROS.map((rubro) => (
+              <div key={rubro} className={styles.Home__rubroChip}>
+                {rubro}
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section id="solicitar" className={styles.Home__leadSection}>
           <div className={styles.Home__leadInfo}>
-            <span className={styles.Home__pill}>Sumá tu negocio a ZeroCaos</span>
+            <span className={styles.Home__pill}>Contratar ZeroCaos</span>
             <h2 className={styles.Home__leadTitle}>
               ¿Querés este sistema funcionando con tu marca y tu WhatsApp?
             </h2>
             <p className={styles.Home__leadDesc}>
-              Dejanos tus datos y te armamos tu enlace personalizado (ej.{' '}
-              <code>/t/tu-taller</code>) con las preguntas de tu rubro listas para poner en
-              Facebook, Instagram, TikTok y tu mensaje automático de WhatsApp.
+              Dejanos tus datos y te armamos tu enlace personalizado listo para poner en Facebook,
+              Instagram, TikTok y en el mensaje automático de tu WhatsApp Business.
             </p>
             <ul className={styles.Home__leadList}>
-              <li>Enlace propio listo en el día</li>
-              <li>Panel de órdenes Pendientes / En taller / Listos</li>
-              <li>Aviso automático al cliente por WhatsApp en 1 clic</li>
+              <li>Enlace propio con tu nombre, logo, dirección y horarios</li>
+              <li>Formulario rápido adaptado a las fallas de tu rubro</li>
+              <li>Panel privado para gestionar consultas y avisar en 1 clic</li>
             </ul>
           </div>
 
@@ -178,7 +194,7 @@ export function HomePage() {
                 <h3>¡Consulta registrada!</h3>
                 <p>
                   Gracias <strong>{sentInquiry.name}</strong>. Ya guardamos tu pedido. Tocá el
-                  botón para hablar directo por WhatsApp y activar tu enlace:
+                  botón para hablar directo por WhatsApp y coordinar tu alta:
                 </p>
                 <a
                   href={prospectWaUrl}
@@ -205,7 +221,7 @@ export function HomePage() {
               </div>
             ) : (
               <form className={styles.Home__leadForm} onSubmit={handleProspectSubmit}>
-                <h3>Solicitá tu demo personalizada</h3>
+                <h3>Consultá para activar tu cuenta</h3>
 
                 <label className={styles.Home__field}>
                   <span>Tu nombre *</span>
@@ -271,35 +287,6 @@ export function HomePage() {
                 </button>
               </form>
             )}
-          </div>
-        </section>
-
-        <section className={styles.Home__tenants}>
-          <div className={styles.Home__tenantsHeader}>
-            <h2>Negocios activos en la plataforma</h2>
-            <Link to="/admin/settings?tenant=masterled" className={styles.Home__addLink}>
-              + Crear nuevo negocio
-            </Link>
-          </div>
-
-          <div className={styles.Home__tenantsGrid}>
-            {tenants.map((t) => (
-              <div key={t.id} className={styles.Home__tenantCard}>
-                <div>
-                  <span className={styles.Home__tenantSlug}>/t/{t.slug}</span>
-                  <h3>{t.name}</h3>
-                  <p>{t.address}</p>
-                </div>
-                <div className={styles.Home__tenantActions}>
-                  <Link to={`/t/${t.slug}`} className={styles.Home__tenantBtn}>
-                    Formulario cliente
-                  </Link>
-                  <Link to={`/admin?tenant=${t.slug}`} className={styles.Home__tenantBtnAlt}>
-                    Panel técnico
-                  </Link>
-                </div>
-              </div>
-            ))}
           </div>
         </section>
       </div>
