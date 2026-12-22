@@ -23,8 +23,17 @@ import { formatTimeAgo } from '../utils/time';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import styles from './SuperAdminPage.module.css';
 
-const SUPERADMIN_PIN =
-  (import.meta.env.VITE_SUPERADMIN_PIN as string | undefined)?.trim() || '2026';
+const EXPECTED_AUTH_HASH =
+  (import.meta.env.VITE_SUPERADMIN_HASH as string | undefined)?.trim() ||
+  '8f921e1eb4a4ac10b1cd1bf176cbb1cbdac8b9d72f3ff8541195d8ab6b7d078d';
+
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
 
 function generatePassword(slug: string): string {
   const prefix = slug.replace(/[^a-z0-9]/gi, '').slice(0, 4).toLowerCase() || 'zc';
@@ -36,8 +45,9 @@ export function SuperAdminPage() {
   const [unlocked, setUnlocked] = useState(
     () => sessionStorage.getItem('zerocaos_superadmin_ok') === '1',
   );
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState(false);
+  const [usernameInput, setUsernameInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
+  const [authError, setAuthError] = useState(false);
 
   const [tab, setTab] = useState<'tenants' | 'prospects'>('tenants');
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -78,14 +88,15 @@ export function SuperAdminPage() {
     }
   }, [unlocked, loadAll]);
 
-  const handleUnlock = (e: React.FormEvent) => {
+  const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === SUPERADMIN_PIN) {
+    const hash = await sha256Hex(`${usernameInput.trim().toLowerCase()}:${passwordInput}`);
+    if (hash === EXPECTED_AUTH_HASH) {
       sessionStorage.setItem('zerocaos_superadmin_ok', '1');
       setUnlocked(true);
-      setPinError(false);
+      setAuthError(false);
     } else {
-      setPinError(true);
+      setAuthError(true);
     }
   };
 
@@ -191,19 +202,31 @@ export function SuperAdminPage() {
             <Lock size={28} />
           </div>
           <h1>Panel Dueño · KSM Servicios</h1>
-          <p>Ingresá tu PIN de administrador de ZeroCaos para gestionar clientes y prospectos.</p>
+          <p>Ingresá tus credenciales de administrador para gestionar clientes y prospectos.</p>
           <input
-            type="password"
-            placeholder="PIN de acceso"
-            className={styles.Super__pinInput}
-            value={pinInput}
+            type="text"
+            placeholder="Usuario"
+            autoComplete="username"
+            className={styles.Super__authInput}
+            value={usernameInput}
             onChange={(e) => {
-              setPinInput(e.target.value);
-              setPinError(false);
+              setUsernameInput(e.target.value);
+              setAuthError(false);
             }}
             autoFocus
           />
-          {pinError && <span className={styles.Super__error}>PIN incorrecto</span>}
+          <input
+            type="password"
+            placeholder="Contraseña"
+            autoComplete="current-password"
+            className={styles.Super__authInput}
+            value={passwordInput}
+            onChange={(e) => {
+              setPasswordInput(e.target.value);
+              setAuthError(false);
+            }}
+          />
+          {authError && <span className={styles.Super__error}>Usuario o contraseña incorrectos</span>}
           <button type="submit" className={styles.Super__primaryBtn}>
             Entrar al panel
           </button>

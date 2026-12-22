@@ -46,15 +46,14 @@
   color: var(--tenant-accent);
 }
 
-.Super__pinInput {
+.Super__authInput {
   width: 100%;
   padding: var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border-strong);
   background-color: var(--color-bg);
-  text-align: center;
-  font-size: var(--font-size-md);
-  letter-spacing: 0.2em;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
 }
 
 .Super__header {
