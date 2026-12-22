@@ -87,6 +87,12 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border);
   background-color: var(--color-surface);
+  text-align: left;
+  transition: border-color var(--transition-fast);
+}
+
+.Admin__kpiCard:hover {
+  border-color: var(--tenant-accent);
 }
 
 .Admin__kpiLabel {

@@ -322,18 +322,30 @@ export function AdminDashboardPage() {
           </div>
 
           <div className={styles.Admin__kpis}>
-            <div className={styles.Admin__kpiCard}>
+            <button
+              type="button"
+              className={styles.Admin__kpiCard}
+              onClick={() => setStatusFilter('pending')}
+            >
               <span className={styles.Admin__kpiLabel}>Mensajes sin responder</span>
               <strong className={styles.Admin__kpiValue}>{counts.pending}</strong>
-            </div>
-            <div className={styles.Admin__kpiCard}>
+            </button>
+            <button
+              type="button"
+              className={styles.Admin__kpiCard}
+              onClick={() => setStatusFilter('in_progress')}
+            >
               <span className={styles.Admin__kpiLabel}>Equipos en taller</span>
               <strong className={styles.Admin__kpiValue}>{counts.inProgress}</strong>
-            </div>
-            <div className={styles.Admin__kpiCard}>
+            </button>
+            <button
+              type="button"
+              className={styles.Admin__kpiCard}
+              onClick={() => setStatusFilter('ready')}
+            >
               <span className={styles.Admin__kpiLabel}>Listos para retirar</span>
               <strong className={styles.Admin__kpiValue}>{counts.ready}</strong>
-            </div>
+            </button>
           </div>
         </header>
 
