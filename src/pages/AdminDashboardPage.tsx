@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, Copy, ExternalLink, Lock, Search, Settings } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, Lock, Search, Settings } from 'lucide-react';
 import { TicketCard } from '../components/TicketCard';
 import { TicketDetailModal } from '../components/TicketDetailModal';
 import { dataService } from '../services/dataService';
@@ -27,6 +27,9 @@ export function AdminDashboardPage() {
   const [clientPassInput, setClientPassInput] = useState('');
   const [clientPassError, setClientPassError] = useState(false);
   const [clientUnlocked, setClientUnlocked] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<Event & { prompt: () => Promise<void> } | null>(
+    null,
+  );
 
   const requestedSlug = searchParams.get('tenant') ?? '';
 
@@ -51,6 +54,51 @@ export function AdminDashboardPage() {
       }
     });
   }, [requestedSlug, loadTickets]);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as Event & { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  useEffect(() => {
+    if (!activeTenant) return;
+    const manifestObj = {
+      name: `${activeTenant.name} — Panel`,
+      short_name: activeTenant.name.slice(0, 14),
+      start_url: `${window.location.origin}/admin?tenant=${activeTenant.slug}`,
+      scope: `${window.location.origin}/`,
+      display: 'standalone',
+      background_color: '#0b0f17',
+      theme_color: activeTenant.accentColor || '#22c55e',
+      icons: [
+        {
+          src: `${window.location.origin}/ksm.png`,
+          sizes: '512x512',
+          type: 'image/png',
+          purpose: 'any maskable',
+        },
+      ],
+    };
+    const link = document.querySelector('link[rel="manifest"]');
+    if (link) {
+      link.setAttribute(
+        'href',
+        `data:application/manifest+json;charset=utf-8,${encodeURIComponent(
+          JSON.stringify(manifestObj),
+        )}`,
+      );
+    }
+  }, [activeTenant]);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    setInstallPrompt(null);
+  };
 
   const handleCopyPublicLink = async () => {
     if (!activeTenant) return;
@@ -191,6 +239,13 @@ export function AdminDashboardPage() {
             </div>
 
             <div className={styles.Admin__headerActions}>
+              {installPrompt && (
+                <button type="button" className={styles.Admin__copyBtn} onClick={handleInstallApp}>
+                  <Download size={15} />
+                  Instalar App
+                </button>
+              )}
+
               <button
                 type="button"
                 className={styles.Admin__copyBtn}

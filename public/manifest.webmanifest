@@ -1,0 +1,19 @@
+{
+  "name": "ZeroCaos Panel — KSM Servicios",
+  "short_name": "ZeroCaos",
+  "description": "Panel de consultas y respuestas rápidas por WhatsApp sin mensajes colgados.",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0f17",
+  "theme_color": "#22c55e",
+  "icons": [
+    {
+      "src": "/ksm.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
